@@ -1,41 +1,39 @@
-# Blood Moon
+# Crimson Tide
 
-A server-side Fabric mod for Minecraft **26.4.1**. Players who group up risk a blood moon: more mobs, stronger mobs and rare ones with better loot. Players join with a vanilla client.
+A server-side mod for Minecraft SMPs. Players who group up risk a Crimson Tide at nightfall: more mobs, stronger mobs and rare ones with special effects and better loot. Players need no client mod.
 
-## Install (server)
-1. Install [Fabric Loader](https://fabricmc.net/use/server/) 0.20.1 or newer and Java 25.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and the jar from [Releases](../../releases) in `mods/`.
+| Platform | Folder | Releases | Install on the server |
+|---|---|---|---|
+| Fabric, Minecraft 26.4.1 | [`fabric/`](fabric) | tags `fabric-v*` | Put the jar and [Fabric API](https://modrinth.com/mod/fabric-api) in `mods/` |
+| Horizon (beta, not yet tested in game) | [`horizon/`](horizon) | tags `horizon-v*` | Put the `.hmod` in `horizon-mods/` and set `mod.crimson_tide:true` in `horizon-mods.txt` |
 
 ## How it works
-At each nightfall, every group of players within 96 blocks of each other rolls once:
+At nightfall every group of players within 96 blocks of each other rolls once:
 
-| Players | Chance | Extra spawns | Health and melee damage | Rare mob chance |
+| Players | Chance | Extra mobs per player, per wave | Health and melee damage | Rare mob chance |
 |---|---|---|---|---|
 | 1-2 | never | | | |
-| 3-4 | 15% | 2 per player per wave | +25% | 5% |
-| 5-7 | 25% | 3 per player per wave | +50% | 10% |
-| 8+ | 35% | 4 per player per wave | +100% | 15% |
+| 3-4 | 15% | 2 | +25% | 5% |
+| 5-7 | 25% | 3 | +50% | 10% |
+| 8+ | 35% | 4 | +100% | 15% |
 
-- A wave comes every 10 seconds, up to 8 extra mobs per player and 80 per blood moon. Extra mobs follow vanilla spawn rules, so light still protects a base.
-- Zombies, skeletons, spiders and creepers are affected.
-- After a blood moon, its players get 2 quiet nights. A server restart ends active blood moons and resets this.
-- Nobody inside the area can sleep.
+Rare mobs are Elites, Champions and one Nightlord with its own boss bar. Champions and the Nightlord also hurt with effects, and all of them drop loot when a player kills them. A group gets 2 quiet nights afterwards, and nobody can sleep during a tide.
 
-| Rare mob | Extra | Its hits | Drops when a player kills it |
-|---|---|---|---|
-| Elite | Speed, Strength | | Emeralds |
-| Champion | also Resistance | Poison, Slowness | Diamonds, sometimes a golden apple |
-| Nightlord (once per moon) | 4x health, boss bar | Darkness, Wither | Diamonds, netherite scrap, enchanted golden apple |
+## Admin commands (operators)
+- `/crimsontide config` opens a menu where every value above is editable: trigger conditions, tiers, mob types, spawning, rare mob effects and loot, and messages.
+- `/crimsontide config set <key> <value>` and `/crimsontide config reset`
+- `/crimsontide start`, `/crimsontide stop`, `/crimsontide status`
 
-## Commands
-- `/bloodmoon status`
-- `/bloodmoon start` and `/bloodmoon stop` (operators)
+Settings are saved to `config/crimson_tide.properties`, the same format on both platforms.
 
-## Config
-`config/bloodmoon.json` is created on first start. Restart the server after editing.
+| Setting type | Format | Example |
+|---|---|---|
+| Mobs | ids | `zombie,spider,husk` |
+| Effects | `id` or `id:seconds` | `poison:5,slowness:3` |
+| Loot | `item:min-max:chance` | `diamond:1-2:0.5` |
 
-## Build and release
-`./gradlew build` (Java 25) runs the unit and in-game tests. To release, set `version` in `gradle.properties`, then push a matching tag such as `v1.0.0`.
+## Releasing
+Each platform releases on its own. Set the version (`fabric/gradle.properties` or `horizon/horizon-mod.toml`), then push a `fabric-v1.0.0` or `horizon-v0.1.0` tag.
 
 ## License
 MIT

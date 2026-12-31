@@ -1,0 +1,56 @@
+name: Fabric
+
+on:
+  push:
+    branches: [main]
+    tags: ["fabric-v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: fabric
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: "25"
+          distribution: microsoft
+      - name: Build and test
+        run: chmod +x ./gradlew && ./gradlew build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fabric
+          path: |
+            fabric/build/libs/*.jar
+            !fabric/build/libs/*-sources.jar
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/fabric-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Tag matches the mod version
+        run: test "$GITHUB_REF_NAME" = "fabric-v$(sed -n 's/^version=//p' gradle.properties)"
+      - uses: actions/download-artifact@v8
+        with:
+          name: fabric
+          path: fabric/dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum *.jar > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * --title "Crimson Tide for Fabric ${GITHUB_REF_NAME#fabric-v}" \
+            --notes "Fabric, Minecraft 26.4.1. Server-side; needs Fabric API. Automated tests pass; not yet played on a live server."

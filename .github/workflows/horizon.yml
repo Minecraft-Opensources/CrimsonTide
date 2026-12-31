@@ -1,0 +1,74 @@
+name: Horizon
+
+on:
+  push:
+    branches: [main]
+    tags: ["horizon-v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The Horizon commit the mod tool is installed from. Move it together with the SDK pin in horizon/Cargo.toml.
+  HORIZON_REV: 66610a21ef0f07dd79a9c333f58d96a10c3b4186
+
+defaults:
+  run:
+    working-directory: horizon
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Cache the Horizon mod tool
+        id: tool
+        uses: actions/cache@v6
+        with:
+          path: ~/.cargo/bin/cargo-horizon-mod
+          key: horizon-mod-${{ runner.os }}-${{ env.HORIZON_REV }}
+      - name: Install the Horizon mod tool
+        if: steps.tool.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon --rev "$HORIZON_REV" cargo-horizon-mod
+      - name: Type-check
+        run: cargo horizon-mod check
+      - name: Test
+        run: cargo test
+      - name: Build
+        run: |
+          cargo horizon-mod build --wasm
+          cargo horizon-mod check target/horizon-mod/crimson_tide.hmod
+          cd target/horizon-mod && sha256sum crimson_tide.hmod > crimson_tide.hmod.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: horizon
+          path: |
+            horizon/target/horizon-mod/crimson_tide.hmod
+            horizon/target/horizon-mod/crimson_tide.hmod.sha256
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/horizon-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches the mod version
+        run: test "$GITHUB_REF_NAME" = "horizon-v$(sed -n 's/^version = "\(.*\)"/\1/p' horizon-mod.toml | head -1)"
+      - uses: actions/download-artifact@v8
+        with:
+          name: horizon
+          path: horizon/dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --prerelease \
+            --title "Crimson Tide for Horizon ${GITHUB_REF_NAME#horizon-v} (beta testing)" \
+            --notes "Beta testing: builds and unit tests pass, but it has not been run in game yet. Built for Horizon build 66610a2."

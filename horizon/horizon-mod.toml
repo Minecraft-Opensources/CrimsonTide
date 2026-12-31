@@ -1,0 +1,9 @@
+id = "crimson_tide"
+name = "Crimson Tide"
+version = "0.1.0"
+description = "Grouped players risk a Crimson Tide: more, stronger and rarer mobs with better loot."
+authors = ["Minecraft-Opensource"]
+# A wasm mod: built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins.
+api = "0.2"
+side = "server"
+capabilities = ["registries"]
