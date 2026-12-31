@@ -33,7 +33,7 @@ Settings are saved to `config/crimson_tide.properties`, the same format on both 
 | Loot | `item:min-max:chance` | `diamond:1-2:0.5` |
 
 ## Releasing
-Each platform releases on its own. Set the version (`fabric/gradle.properties` or `horizon/horizon-mod.toml`), then push a `fabric-v1.0.0` or `horizon-v0.1.0` tag.
+Each platform releases on its own. Set the version (`fabric/gradle.properties` or `horizon/horizon-mod.toml`), push to `main`, then push a `fabric-v1.0.0` or `horizon-v0.1.0` tag. The tag publishes the files built from that commit on `main`; it does not build again.
 
 ## License
 MIT

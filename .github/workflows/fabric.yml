@@ -15,6 +15,8 @@ defaults:
 
 jobs:
   build:
+    # Tags publish what the main build made, without building again.
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -35,18 +37,26 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/fabric-v')
-    needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v6
       - name: Tag matches the mod version
         run: test "$GITHUB_REF_NAME" = "fabric-v$(sed -n 's/^version=//p' gradle.properties)"
-      - uses: actions/download-artifact@v8
-        with:
-          name: fabric
-          path: fabric/dist
+      - name: Get the files built for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find_run() { gh run list -R "$GITHUB_REPOSITORY" --workflow fabric.yml --branch main --commit "$GITHUB_SHA" --limit 1 --json databaseId,status,conclusion --jq ".[0].$1 // empty"; }
+          # Waits if the main build of this commit is still running.
+          for _ in $(seq 180); do
+            [ "$(find_run status)" = completed ] && break
+            sleep 30
+          done
+          [ "$(find_run conclusion)" = success ] || { echo "No successful main build for $GITHUB_SHA"; exit 1; }
+          gh run download "$(find_run databaseId)" -R "$GITHUB_REPOSITORY" --name fabric --dir dist
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
