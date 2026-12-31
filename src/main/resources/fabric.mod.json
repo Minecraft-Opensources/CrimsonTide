@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "bloodmoon",
+  "version": "${version}",
+  "name": "Blood Moon",
+  "description": "Server-side blood moon for SMPs: grouped players can trigger stronger, rarer mobs.",
+  "authors": [
+    "Minecraft-Opensource"
+  ],
+  "contact": {
+    "sources": "https://github.com/Minecraft-Opensource/BloodMoon",
+    "issues": "https://github.com/Minecraft-Opensource/BloodMoon/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/bloodmoon/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.smp.bloodmoon.Bloodmoon"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
